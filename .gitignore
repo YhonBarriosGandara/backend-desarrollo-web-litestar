@@ -1,0 +1,19 @@
+# Artefactos de Python y uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+wheels/
+dist/
+build/
+
+# Artefactos de pruebas y lint
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Archivos de entorno
+.env
+.env.*
+!.env.example
