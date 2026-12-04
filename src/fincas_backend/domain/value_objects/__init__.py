@@ -1,5 +1,13 @@
 """Objetos de valor de la capa de dominio."""
 
+from fincas_backend.domain.value_objects.finca_value_objects import (
+    FincaId,
+    FincaNombre,
+    FincaPersonal,
+    FincaProduccion,
+    FincaSuperficie,
+    FincaUbicacion,
+)
 from fincas_backend.domain.value_objects.user_value_objects import (
     HashedPassword,
     PlainPassword,
@@ -9,6 +17,12 @@ from fincas_backend.domain.value_objects.user_value_objects import (
 )
 
 __all__ = [
+    "FincaId",
+    "FincaNombre",
+    "FincaPersonal",
+    "FincaProduccion",
+    "FincaSuperficie",
+    "FincaUbicacion",
     "HashedPassword",
     "PlainPassword",
     "UserEmail",
