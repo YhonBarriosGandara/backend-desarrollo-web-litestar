@@ -1,5 +1,15 @@
 """Constantes de la capa de dominio."""
 
+from fincas_backend.domain.constants.finca_constants import (
+    FINCA_DEFAULT_PAIS,
+    FINCA_ID_MAX_LENGTH,
+    FINCA_NOMBRE_MAX_LENGTH,
+    FINCA_NOMBRE_MIN_LENGTH,
+    FINCA_PERSONAL_MAX_LENGTH,
+    FINCA_PERSONAL_MIN_LENGTH,
+    FINCA_UBICACION_MAX_LENGTH,
+    HECTARE_TO_SQM,
+)
 from fincas_backend.domain.constants.user_constants import (
     USER_EMAIL_MAX_LENGTH,
     USER_NAME_MAX_LENGTH,
@@ -8,6 +18,14 @@ from fincas_backend.domain.constants.user_constants import (
 )
 
 __all__ = [
+    "FINCA_DEFAULT_PAIS",
+    "FINCA_ID_MAX_LENGTH",
+    "FINCA_NOMBRE_MAX_LENGTH",
+    "FINCA_NOMBRE_MIN_LENGTH",
+    "FINCA_PERSONAL_MAX_LENGTH",
+    "FINCA_PERSONAL_MIN_LENGTH",
+    "FINCA_UBICACION_MAX_LENGTH",
+    "HECTARE_TO_SQM",
     "USER_EMAIL_MAX_LENGTH",
     "USER_NAME_MAX_LENGTH",
     "USER_NAME_MIN_LENGTH",
