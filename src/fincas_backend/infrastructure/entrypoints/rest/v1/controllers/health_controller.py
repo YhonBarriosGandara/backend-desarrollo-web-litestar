@@ -29,6 +29,8 @@ class HealthController(Controller):
 
     path = "/api/v1/health"
     tags = ["Health"]
+    opt = {"exclude_from_auth": True}
+    security = []
 
     @get("/", summary="Verificación de estado de la API v1")
     async def get_health(self, state: State) -> HealthStatusResponse:
@@ -36,7 +38,13 @@ class HealthController(Controller):
         return _build_health_response(state)
 
 
-@get("/health", tags=["Health"], summary="Sonda raíz de estado del servicio")
+@get(
+    "/health",
+    tags=["Health"],
+    summary="Sonda raíz de estado del servicio",
+    opt={"exclude_from_auth": True},
+    security=[],
+)
 async def root_health(state: State) -> HealthStatusResponse:
     """Devolver el estado actual del servicio para sondas raíz."""
     return _build_health_response(state)
