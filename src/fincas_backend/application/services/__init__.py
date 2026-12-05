@@ -5,9 +5,19 @@ from fincas_backend.application.services.user_auth_query_services import (
     ListUsersService,
     LoginService,
 )
+from fincas_backend.application.services.user_write_services import (
+    CreateUserService,
+    DeleteUserService,
+    RegisterUserService,
+    UpdateUserService,
+)
 
 __all__ = [
+    "CreateUserService",
+    "DeleteUserService",
     "GetUserByIdService",
     "ListUsersService",
     "LoginService",
+    "RegisterUserService",
+    "UpdateUserService",
 ]
