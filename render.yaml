@@ -1,0 +1,22 @@
+# Definición de despliegue Blueprint en Render para la API de fincas y usuarios.
+
+services:
+  - type: web
+    name: fincas-litestar-api
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRATION_SECONDS
+        value: "900"
+      - key: CORS_ORIGINS
+        value: '["*"]'

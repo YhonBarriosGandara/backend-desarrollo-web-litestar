@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +18,12 @@ class AppSettings(BaseSettings):
     app_name: str = "Fincas & Users API"
     app_env: Literal["development", "test", "production"] = "development"
     app_host: str = "0.0.0.0"
-    app_port: int = Field(default=8000, ge=1, le=65535)
+    app_port: int = Field(
+        default=8000,
+        ge=1,
+        le=65535,
+        validation_alias=AliasChoices("APP_PORT", "PORT"),
+    )
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/fincas_db"
     jwt_secret: str
     jwt_algorithm: str = "HS256"

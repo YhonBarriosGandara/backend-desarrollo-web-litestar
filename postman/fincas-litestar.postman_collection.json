@@ -1,0 +1,858 @@
+{
+  "info": {
+    "_postman_id": "c7a9f2d0-8e4b-4b2a-9a1d-3f6c2e8b1042",
+    "name": "Fincas & Users API (Litestar - Arquitectura Hexagonal)",
+    "description": "Colección oficial para probar la API REST v1 de gestión de usuarios y fincas (Ejercicio N.º 4).\n\nConfiguración previa:\n1. Ajuste la variable de colección `base_url` a la URL desplegada en Render o a `http://localhost:8000` para pruebas locales.\n2. Configure localmente `login_email` y `login_password` en las variables de la colección antes de ejecutar `Iniciar sesión` (nunca confirme credenciales en el repositorio).\n3. Al iniciar sesión con éxito (200 OK), el script de prueba guarda automáticamente `token` para las rutas protegidas.\n4. Al crear un usuario o una finca, se guardan automáticamente `user_id` y `finca_id` para las operaciones GET, PUT y DELETE.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://tu-backend-desplegado.onrender.com",
+      "type": "string",
+      "description": "URL base del backend. Cámbiela a http://localhost:8000 para pruebas locales o a su URL real de Render."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Token JWT Bearer actualizado automáticamente por el script de prueba del endpoint Login."
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string",
+      "description": "UUID del usuario guardado automáticamente al ejecutar POST /api/v1/users."
+    },
+    {
+      "key": "finca_id",
+      "value": "",
+      "type": "string",
+      "description": "UUID de la finca guardado automáticamente al ejecutar POST /api/v1/fincas."
+    },
+    {
+      "key": "login_email",
+      "value": "",
+      "type": "string",
+      "description": "Correo para iniciar sesión. Configúrelo localmente antes de ejecutar la colección; nunca lo confirme en Git."
+    },
+    {
+      "key": "login_password",
+      "value": "",
+      "type": "string",
+      "description": "Contraseña para iniciar sesión. Configúrela localmente antes de ejecutar la colección; nunca la confirme en Git."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health y OpenAPI",
+      "description": "Endpoints públicos de verificación de disponibilidad y esquema OpenAPI.",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "Health raíz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sonda raíz responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El estado del servicio es ok', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Verifica la sonda raíz de disponibilidad del servicio sin autenticación."
+          },
+          "response": []
+        },
+        {
+          "name": "Health API v1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health v1 responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El estado de la API v1 es ok', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            },
+            "description": "Verifica el estado de la API REST v1 sin autenticación."
+          },
+          "response": []
+        },
+        {
+          "name": "Esquema OpenAPI JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OpenAPI JSON responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El documento contiene la especificación OpenAPI', function () {",
+                  "    const schema = pm.response.json();",
+                  "    pm.expect(schema).to.have.property('openapi');",
+                  "    pm.expect(schema).to.have.property('paths');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/docs/openapi.json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docs",
+                "openapi.json"
+              ]
+            },
+            "description": "Descarga la especificación OpenAPI generada por Litestar."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Autenticación (/api/v1/auth)",
+      "description": "Registro público de usuarios con rol MEMBER y emisión de tokens JWT Bearer.",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registro responde 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const user = pm.response.json();",
+                  "    pm.test('El usuario registrado recibe rol MEMBER activo', function () {",
+                  "        pm.expect(user.role).to.eql('MEMBER');",
+                  "        pm.expect(user.status).to.eql('ACTIVE');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Camila Mendoza\",\n  \"email\": \"camila.mendoza@agrocolombia.example\",\n  \"password\": \"CambiarClaveSegura!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registra públicamente una cuenta nueva con rol MEMBER y estado ACTIVE usando datos de ejemplo."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Inicio de sesión responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"token\", pm.response.json().access_token);",
+                  "    pm.test('Se guardó el token JWT en las variables de colección', function () {",
+                  "        pm.expect(pm.collectionVariables.get('token')).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{login_email}}\",\n  \"password\": \"{{login_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica al usuario configurado en `login_email` y `login_password` y guarda automáticamente el JWT en `token`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usuarios (/api/v1/users)",
+      "description": "Operaciones CRUDL sobre usuarios protegidas por JWT Bearer y RBAC (ADMIN / REVIEWER).",
+      "item": [
+        {
+          "name": "Crear usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crear usuario responde 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const created = pm.response.json();",
+                  "    if (created.id) {",
+                  "        pm.collectionVariables.set(\"user_id\", created.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Carlos Restrepo\",\n  \"email\": \"carlos.restrepo@agrocolombia.example\",\n  \"password\": \"CambiarClaveSegura!\",\n  \"role\": \"REVIEWER\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Crea un usuario con rol y estado explícitos (requiere rol ADMIN) y guarda su `user_id`."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listar usuarios responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('La respuesta es una lista de usuarios', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Lista los usuarios registrados sin exponer hashes de contraseña (roles ADMIN o REVIEWER)."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar usuario por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consultar usuario por ID responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Obtiene el detalle de un usuario por su identificador `user_id` (roles ADMIN o REVIEWER)."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualizar usuario responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Carlos Restrepo Actualizado\",\n  \"email\": \"carlos.restrepo@agrocolombia.example\",\n  \"role\": \"REVIEWER\",\n  \"status\": \"ACTIVE\",\n  \"password\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Actualiza los datos del usuario conservando la contraseña cuando `password` es null (requiere rol ADMIN)."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminar usuario responde 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Elimina el usuario identificado por `user_id` (requiere rol ADMIN)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Fincas - Ejercicio N.º 4 (/api/v1/fincas)",
+      "description": "Operaciones CRUDL sobre fincas protegidas por JWT Bearer y RBAC.",
+      "item": [
+        {
+          "name": "Crear finca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crear finca responde 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const created = pm.response.json();",
+                  "    if (created.id) {",
+                  "        pm.collectionVariables.set(\"finca_id\", created.id);",
+                  "    }",
+                  "    pm.test('Se calcularon metros_cuadrados automáticamente', function () {",
+                  "        pm.expect(Number(created.metros_cuadrados)).to.eql(Number(created.num_hectareas) * 10000);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"nombre\": \"Finca El Cafetal\",\n  \"num_hectareas\": \"24.50\",\n  \"propietario\": \"Mateo Valencia\",\n  \"capataz\": \"Jorge Salazar\",\n  \"pais\": \"Colombia\",\n  \"departamento\": \"Antioquia\",\n  \"ciudad\": \"Jardín\",\n  \"produce_leche\": true,\n  \"produce_cereales\": false,\n  \"produce_frutas\": true,\n  \"produce_verduras\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas"
+              ]
+            },
+            "description": "Registra una nueva finca con los 12 campos de negocio en snake_case (roles ADMIN o MEMBER) y guarda `finca_id`."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar fincas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listar fincas responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('La respuesta es una lista de fincas', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas"
+              ]
+            },
+            "description": "Lista todas las fincas registradas para cualquier rol autenticado (ADMIN, MEMBER o REVIEWER)."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar finca por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consultar finca por ID responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas/{{finca_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas",
+                "{{finca_id}}"
+              ]
+            },
+            "description": "Consulta el detalle completo de una finca por `finca_id` (ADMIN, MEMBER o REVIEWER)."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar finca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Actualizar finca responde 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Finca El Cafetal Norte\",\n  \"num_hectareas\": \"30.00\",\n  \"propietario\": \"Mateo Valencia\",\n  \"capataz\": \"Jorge Salazar\",\n  \"pais\": \"Colombia\",\n  \"departamento\": \"Antioquia\",\n  \"ciudad\": \"Jardín\",\n  \"produce_leche\": true,\n  \"produce_cereales\": true,\n  \"produce_frutas\": true,\n  \"produce_verduras\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas/{{finca_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas",
+                "{{finca_id}}"
+              ]
+            },
+            "description": "Actualiza los datos de la finca recalculando sus metros cuadrados (roles ADMIN o MEMBER)."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar finca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminar finca responde 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas/{{finca_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas",
+                "{{finca_id}}"
+              ]
+            },
+            "description": "Elimina una finca existente por su `finca_id` (requiere rol ADMIN)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pruebas RBAC (401 y 403)",
+      "description": "Verificaciones de rechazo por falta de autenticación (401) y falta de privilegios por rol (403).",
+      "item": [
+        {
+          "name": "GET /api/v1/fincas (Sin token -> 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Solicitud sin token devuelve 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas"
+              ]
+            },
+            "description": "Valida que un endpoint protegido rechace peticiones sin encabezado Authorization Bearer con HTTP 401."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/fincas/{{finca_id}} (Rol MEMBER/REVIEWER -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eliminar finca con rol MEMBER o REVIEWER devuelve 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/fincas/{{finca_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fincas",
+                "{{finca_id}}"
+              ]
+            },
+            "description": "Nota: ejecute esta prueba después de iniciar sesión con un token de rol MEMBER o REVIEWER (por ejemplo, una cuenta creada en /api/v1/auth/register) para verificar HTTP 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/users (Rol MEMBER/REVIEWER -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crear usuario con rol MEMBER o REVIEWER devuelve 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usuario Sin Permisos\",\n  \"email\": \"sin.permisos@agrocolombia.example\",\n  \"password\": \"CambiarClaveSegura!\",\n  \"role\": \"MEMBER\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            },
+            "description": "Nota: ejecute esta prueba con un token de rol MEMBER o REVIEWER para verificar que la creación administrativa de usuarios devuelve HTTP 403 Forbidden."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

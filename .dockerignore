@@ -1,0 +1,20 @@
+# Control de versiones y entorno virtual local
+.git
+.venv
+
+# Archivos de entorno locales (conservar plantilla de ejemplo)
+.env
+.env.*
+!.env.example
+
+# Artefactos de caché, compilación y pruebas
+.pytest_cache
+.ruff_cache
+__pycache__
+**/__pycache__
+*.py[cod]
+**/*.py[cod]
+
+# Pruebas y entregables externos a la imagen de ejecución
+tests
+postman

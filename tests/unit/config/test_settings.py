@@ -77,6 +77,26 @@ def test_invalid_app_port_raises_validation_error(invalid_port: int) -> None:
         AppSettings(_env_file=None, jwt_secret=VALID_SECRET, app_port=invalid_port)
 
 
+def test_port_env_alias_populates_app_port(monkeypatch: pytest.MonkeyPatch) -> None:
+    """La variable de entorno PORT debe poblar app_port cuando APP_PORT no está definida."""
+    monkeypatch.delenv("APP_PORT", raising=False)
+    monkeypatch.setenv("PORT", "10000")
+
+    settings = AppSettings(_env_file=None, jwt_secret=VALID_SECRET)
+
+    assert settings.app_port == 10000
+
+
+def test_app_port_takes_precedence_over_port_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """La variable APP_PORT debe funcionar y tener prioridad sobre PORT."""
+    monkeypatch.setenv("APP_PORT", "9001")
+    monkeypatch.setenv("PORT", "10000")
+
+    settings = AppSettings(_env_file=None, jwt_secret=VALID_SECRET)
+
+    assert settings.app_port == 9001
+
+
 @pytest.mark.parametrize("invalid_expiration", [0, -60])
 def test_non_positive_jwt_expiration_raises_validation_error(invalid_expiration: int) -> None:
     """Las duraciones de expiración JWT no positivas deben rechazarse."""
