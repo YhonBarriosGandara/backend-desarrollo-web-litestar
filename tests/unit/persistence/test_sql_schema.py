@@ -4,6 +4,8 @@ import re
 import sqlite3
 from pathlib import Path
 
+import yaml
+
 ROOT_DIR = Path(__file__).resolve().parents[3]
 SCHEMA_PATH = ROOT_DIR / "sql" / "01_schema.sql"
 COMPOSE_PATH = ROOT_DIR / "compose.yaml"
@@ -55,9 +57,17 @@ def test_schema_contains_no_seeds_hashes_or_hardcoded_credentials() -> None:
 def test_compose_mounts_initial_schema() -> None:
     """El archivo compose.yaml debe configurar PostgreSQL 16 y montar 01_schema.sql."""
     compose_content = COMPOSE_PATH.read_text(encoding="utf-8")
+    compose_data = yaml.safe_load(compose_content)
 
-    assert "postgres:16-alpine" in compose_content
-    assert "./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro" in compose_content
-    assert "postgres_data:" in compose_content
-    assert "@" not in compose_content
-    assert "JWT_SECRET" not in compose_content
+    postgres_service = compose_data["services"]["postgres"]
+    postgres_text = yaml.safe_dump(postgres_service)
+
+    assert postgres_service["image"] == "postgres:16-alpine"
+    assert (
+        "./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro"
+        in postgres_service["volumes"]
+    )
+    assert "postgres_data" in compose_data["volumes"]
+    assert "@" not in postgres_text
+    assert "JWT_SECRET" not in postgres_text
+    assert "neon.tech" not in compose_content

@@ -1,4 +1,4 @@
-# Definición de servicios locales para desarrollo con PostgreSQL 16.
+# Definición de servicios locales para desarrollo con PostgreSQL 16 y API Litestar.
 
 services:
   postgres:
@@ -23,6 +23,24 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fincas-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-fincas_db}
+      JWT_SECRET: ${JWT_SECRET:-solo-desarrollo-local-cambiar-secreto-32-chars}
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRATION_SECONDS: 900
 
 volumes:
   postgres_data:
