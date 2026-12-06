@@ -89,7 +89,10 @@ def test_postman_collection_schema_auth_and_variables() -> None:
 
     variables_by_key = {item["key"]: item for item in collection["variable"]}
     assert REQUIRED_COLLECTION_VARIABLES.issubset(variables_by_key.keys())
-    assert variables_by_key["base_url"]["value"] == "https://tu-backend-desplegado.onrender.com"
+    assert (
+        variables_by_key["base_url"]["value"]
+        == "https://backend-desarrollo-web-litestar.onrender.com"
+    )
 
     for key in EMPTY_INITIAL_VARIABLES:
         assert variables_by_key[key]["value"] == ""
