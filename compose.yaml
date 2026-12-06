@@ -14,6 +14,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_seed_fincas.sql:/docker-entrypoint-initdb.d/02_seed_fincas.sql:ro
     healthcheck:
       test:
         [
