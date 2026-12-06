@@ -100,15 +100,16 @@ Todas las rutas protegidas requieren el encabezado `Authorization: Bearer <token
 
 ## Swagger / OpenAPI y Colección Postman
 
-- **Swagger UI**: `/docs/swagger` (`http://localhost:8000/docs/swagger` o `<TU_URL_RENDER>/docs/swagger`)
+- **Swagger UI**: `/docs/swagger` (`http://localhost:8000/docs/swagger` o `https://backend-desarrollo-web-litestar.onrender.com/docs/swagger`)
 - **Esquema OpenAPI JSON**: `/docs/openapi.json`
 - **Colección Postman v2.1**: [`postman/fincas-litestar.postman_collection.json`](postman/fincas-litestar.postman_collection.json)
+- **Guía de arquitectura y sustentación**: [`docs/GUIA_SUSTENTACION.md`](docs/GUIA_SUSTENTACION.md)
 
 ### Variables de la colección Postman
 
 | Variable | Valor por defecto | Uso |
 |---|---|---|
-| `base_url` | `https://tu-backend-desplegado.onrender.com` | URL base del entorno; cámbiela a `http://localhost:8000` para pruebas locales |
+| `base_url` | `https://backend-desarrollo-web-litestar.onrender.com` | URL base del entorno; cámbiela a `http://localhost:8000` para pruebas locales |
 | `login_email` | `""` | Correo configurado localmente antes de ejecutar Login (no confirmar en Git) |
 | `login_password` | `""` | Contraseña configurada localmente antes de ejecutar Login (no confirmar en Git) |
 | `token` | `""` | Token JWT actualizado automáticamente por el script de prueba de `POST /api/v1/auth/login` |
@@ -144,7 +145,7 @@ El proyecto incluye [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml) y [
    uv run fincas-seed-admin
    ```
 
-4. **Comprobar el despliegue**: verifique `GET <TU_URL_RENDER>/health` (`200 OK`) y `GET <TU_URL_RENDER>/docs/swagger`.
+4. **Comprobar el despliegue**: verifique `GET https://backend-desarrollo-web-litestar.onrender.com/health` (`200 OK`) y `GET https://backend-desarrollo-web-litestar.onrender.com/docs/swagger`.
 
 ---
 

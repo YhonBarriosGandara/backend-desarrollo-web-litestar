@@ -18,9 +18,9 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://tu-backend-desplegado.onrender.com",
+      "value": "https://backend-desarrollo-web-litestar.onrender.com",
       "type": "string",
-      "description": "URL base del backend. Cámbiela a http://localhost:8000 para pruebas locales o a su URL real de Render."
+      "description": "URL base del backend. Apunta por defecto al despliegue en Render; cámbiela a http://localhost:8000 para pruebas locales."
     },
     {
       "key": "token",
